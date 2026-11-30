@@ -3385,7 +3385,9 @@
         "venueCity": "Львів",
         "venueStreet": "вул. Кульпарківська, 200А",
         "oldRating": null,
-        "oldAux": null
+        "oldAux": null,
+        "recipeIngredients": "",
+        "recipeSteps": ""
       }
     ],
     "history": [],
