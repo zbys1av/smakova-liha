@@ -1,9 +1,45 @@
-const COLLECTION_PAGES=['dishes','rankings','duel','settings'],DUEL_PAGES=['duel','calibration','bracket','history','home'];
+const COLLECTION_PAGES=['dishes','rankings','settings'];
 let collectionMode='taste',collectionOrigin='all',collectionCategory='all';
 function collectionText(uk,en){return window.SMAKOVA_UI.getLang?.()==='en'?en:uk}
-function collectionNav(){return COLLECTION_PAGES.map(p=>{const labels={dishes:['Страви','Dishes'],rankings:['Рейтинги','Rankings'],duel:['Дуелі','Duels'],settings:['Налаштування','Settings']};return `<button data-page="${p}" title="${collectionText(...labels[p])}" aria-label="${collectionText(...labels[p])}" ${p===ui.page?'aria-current="page"':''} class="nav-button ${(p==='duel'?DUEL_PAGES.includes(ui.page):ui.page===p)?'active':''}"><span class="nav-ico">${eIcon(p==='rankings'?'leaderboard':p)}</span><span class="nav-text">${collectionText(...labels[p])}</span></button>`}).join('')}
-function collectionDetail(d){if(!d)return '';const a=d.assessment||{},origin=a.origin||foodMode,score=tasteScore(a.taste),metrics=stats()[d.id],items=ratingDetails({...a,origin}),note=practicalNote({...a,origin});return `<div class="modal-backdrop" id="modalBackdrop"><article class="modal collection-detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" data-no-translate><header><button class="button ghost small collection-close" data-action="closeModal" aria-label="${collectionText('Закрити','Close')}">✕</button><div class="collection-detail-icon">${renderDishIcon(d,'sm')}</div><div class="eyebrow">${esc(d.category)} · ${origin==='home'?collectionText('Домашня','Home cooking'):collectionText('Ресторанна','Dining out')}</div><h1 id="detailTitle">${esc(d.name)} ${cuisineFlag(d)}</h1>${origin==='restaurant'?venueInfo(d):''}<div class="collection-detail-score tone-${scoreTone(score)}"><strong>${score??'—'}</strong><span>/ 10 · ${tasteCaption(score)}</span></div><p class="collection-meta">${collectionText('Математична','Mathematical')}: <strong>${calculatedLabel(a,origin)}</strong></p>${calculatedRating(a,origin)?`<details class="collection-comparison"><summary>${collectionText('Фактори оцінки','Score factors')}</summary><p>${esc(calculatedFactors(a,origin))}</p></details>`:''}${note?`<p class="collection-detail-note">${esc(note)}</p>`:''}</header>${items.length?`<dl class="collection-detail-list">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`:''}${d.description?`<p class="collection-description">${esc(d.description)}</p>`:''}<p class="collection-meta">${esc(tasteSummary(d))}</p>${photoGallery(d)}${recipeDetail(d)}<p class="collection-meta">Elo ${Math.round(metrics?.rating||1500)} · #${rankList('all').findIndex(x=>x.id===d.id)+1} · ${metrics?.games||0} ${collectionText('двобоїв','duels')} · ${metrics?.wins||0} ${collectionText('перемог','wins')} / ${metrics?.losses||0} ${collectionText('поразок','losses')}</p><div class="modal-buttons"><button class="button secondary" data-action="closeModal">${collectionText('Закрити','Close')}</button><button class="button primary" data-action="editDish" data-id="${esc(d.id)}">${collectionText('Редагувати','Edit')}</button></div></article></div>`}
-function duelTabs(){if(!DUEL_PAGES.includes(ui.page))return '';return `<nav class="collection-tabs" aria-label="${collectionText('Розділи дуелей','Duel sections')}">${DUEL_PAGES.map(p=>`<button data-page="${p}" aria-pressed="${p===ui.page}">${esc(window.SMAKOVA_UI.translate?.(PAGES[p])||PAGES[p])}</button>`).join('')}</nav>`}
+function collectionNav(){return COLLECTION_PAGES.map(p=>{const labels={dishes:['Страви','Dishes'],rankings:['Рейтинги','Rankings'],settings:['Налаштування','Settings']};return `<button data-page="${p}" title="${collectionText(...labels[p])}" aria-label="${collectionText(...labels[p])}" ${p===ui.page?'aria-current="page"':''} class="nav-button ${ui.page===p?'active':''}"><span class="nav-ico">${eIcon(p==='rankings'?'leaderboard':p)}</span><span class="nav-text">${collectionText(...labels[p])}</span></button>`}).join('')}
+function formatRecipeLines(text,ordered){
+ const out=[],tag=ordered?'ol':'ul';let items=[],n=0;
+ const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ const flush=()=>{if(items.length){out.push('<'+tag+'>'+items.join('')+'</'+tag+'>');items=[]}};
+ for(const raw of String(text||'').replace(/\r\n?/g,'\n').split('\n')){
+  const line=raw.trim();if(!line)continue;
+  let m;
+  if((m=line.match(/^#{1,3}\s*(.+)$/))||(m=line.match(/^([^.!?]{1,60}):$/))){flush();n=0;out.push('<h4>'+inline(m[1].replace(/:$/,''))+'</h4>');continue}
+  const body=line.replace(ordered?/^(?:\d{1,3}[.)]|[-*\u2022])\s*/:/^[-*\u2022]\s+/,'');
+  n++;items.push(ordered?'<li data-n="'+n+'" value="'+n+'">'+inline(body)+'</li>':'<li>'+inline(body)+'</li>');
+ }
+ flush();return out.join('');
+}
+function recipeTextSection(d){const ing=String(d?.recipeIngredients||'').trim(),steps=String(d?.recipeSteps||'').trim();if(!ing&&!steps)return '';return `<section class="recipe-text" data-no-translate><h2>${collectionText('Рецепт','Recipe')}</h2>${ing?`<div class="recipe-part"><h3>${collectionText('Інгредієнти','Ingredients')}</h3>${formatRecipeLines(ing,false)}</div>`:''}${steps?`<div class="recipe-part"><h3>${collectionText('Приготування','Method')}</h3>${formatRecipeLines(steps,true)}</div>`:''}</section>`}
+// Versions and tastings stay collapsed by default; once opened they stay open for that dish while its versions are browsed.
+let cdVersionsOpen=null;
+document.addEventListener('toggle',e=>{const el=e.target;if(el.classList?.contains('cd-more'))cdVersionsOpen=el.open?el.dataset.root:null},true);
+function collectionDetail(d){
+ if(!d)return '';
+ const a=d.assessment||{},origin=a.origin||foodMode,score=tasteScore(a.taste),items=ratingDetails({...a,origin}),note=practicalNote({...a,origin}),calc=calculatedRating(a,origin);
+ const tags=mergeTaste(Array.isArray(d.tasteTags)?d.tasteTags:[],d.tasteCustom||(!d.tasteTags?.length?d.taste:'')),hasPhoto=photoList(d).length>0,versions=recipeVersions(d);
+ return `<div class="modal-backdrop" id="modalBackdrop"><article class="modal collection-detail cd" role="dialog" aria-modal="true" aria-labelledby="detailTitle" data-no-translate>
+<div class="cd-hero${hasPhoto?' has-photo':''}">${renderDishIcon(d)}<button class="collection-close" data-action="closeModal" aria-label="${collectionText('Закрити','Close')}">✕</button>${score!==null?`<div class="cd-score tone-${scoreTone(score)}"><strong>${score}</strong><span>/10</span><em>${tasteCaption(score)}</em></div>`:''}</div>
+<div class="cd-body">
+<div class="cd-kicker"><span>${esc(d.category)}</span><span>${origin==='home'?collectionText('Домашня','Home cooking'):collectionText('Ресторанна','Dining out')}</span></div>
+<h1 id="detailTitle">${esc(d.name)} ${cuisineFlag(d)}</h1>
+${origin==='restaurant'?venueInfo(d):''}
+${items.length?`<div class="cd-facts">${items.map(([label,value])=>`<span class="cd-fact"><i>${esc(label)}</i><b>${esc(value)}</b></span>`).join('')}</div>`:''}
+${note?`<p class="cd-note">${esc(note)}</p>`:''}
+${d.description?`<p class="collection-description">${esc(d.description)}</p>`:''}
+${tags.length?`<div class="cd-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+${calc?`<details class="cd-factors"><summary>${collectionText('Математична оцінка','Calculated score')} <b>${calculatedLabel(a,origin)}</b></summary><p>${esc(calculatedFactors(a,origin))}</p></details>`:''}
+${recipeTextSection(d)}
+${photoGallery(d)}
+<details class="cd-more" data-root="${esc(recipeRoot(d).id)}" ${cdVersionsOpen===recipeRoot(d).id?'open':''}><summary>${collectionText('Версії та дегустації','Versions and tastings')} · ${versions.length}</summary>${recipeDetail(d)}</details>
+</div>
+<div class="cd-actions"><button class="button secondary" data-action="closeModal">${collectionText('Закрити','Close')}</button><button class="button primary" data-action="editDish" data-id="${esc(d.id)}">${collectionText('Редагувати','Edit')}</button></div>
+</article></div>`}
 function collectionRankings(){
  const leaguesNow={...leagues,[foodMode]:state};const entries=Object.entries(leaguesNow).flatMap(([league,s])=>s.dishes.filter(d=>!d.archived).map(d=>({d,league,origin:d.assessment?.origin||league,a:d.assessment||{}})));
  const cats=[...new Set(entries.map(x=>x.d.category))].sort((a,b)=>a.localeCompare(b));

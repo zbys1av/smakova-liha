@@ -34,7 +34,7 @@ function ratingForm(d){const a=d.assessment||{},origin=ratingOrigin(d),score=tas
  <input type="hidden" name="rating-taste" id="rating-taste" value="${score??''}">
  <input class="taste-slider" type="range" id="tasteSlider" min="1" max="10" step="0.5" value="${score??5.5}" style="--taste-progress:${percent}%" aria-valuetext="${score===null?ratingText('Без оцінки. Змініть повзунок, щоб оцінити.','Not rated. Move the slider to rate.'):`${score} / 10 — ${tasteCaption(score)}`}" aria-describedby="tasteHelp">
  <div class="taste-scale"><span>1</span><span>5,5</span><span>10</span></div>
- <div class="taste-options"><span id="tasteHelp">${ratingText('Крок 0,5 · незалежно від Elo','Step 0.5 · independent of Elo')}</span></div>
+ <div class="taste-options"><span id="tasteHelp">${ratingText('Крок 0,5','Step 0.5')}</span></div>
  <fieldset class="rating-field rating-origin"><legend>${ratingText('Походження страви','Dish origin')}</legend><input type="hidden" id="rating-origin" name="rating-origin" value="${origin}"><div class="rating-segments">${[['home','Домашня','Home cooking'],['restaurant','Ресторанна','Dining out']].map(([v,uk,en])=>`<button type="button" data-rating-origin="${v}" aria-pressed="${origin===v}">${ratingText(uk,en)}</button>`).join('')}</div></fieldset>
  <details class="rating-extras"><summary>${ratingText('Додаткові враження','More impressions')} <span>${ratingText('необов’язково','optional')}</span></summary>
  <div class="rating-pane" data-rating-pane="home" ${origin==='home'?'':'hidden'}>${Object.keys(RATING_FIELDS.home).map(key=>ratingSegments('home',key,a.home?.[key])).join('')}</div>
@@ -65,7 +65,7 @@ function refreshRatingEditor(form){
 function handleRatingClick(e){const form=e.target.closest('#dishForm');if(!form)return false;
  const choice=e.target.closest('[data-rating-field]'),origin=e.target.closest('[data-rating-origin]'),clear=e.target.closest('[data-rating-clear]');
  if(choice){const field=form.querySelector('#'+choice.dataset.ratingField);field.value=field.value===choice.dataset.ratingValue?'':choice.dataset.ratingValue;form.querySelectorAll('[data-rating-field="'+choice.dataset.ratingField+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ratingValue===field.value)))}
- else if(origin){form.querySelector('#rating-origin').value=origin.dataset.ratingOrigin;form.querySelectorAll('[data-rating-origin]').forEach(b=>b.setAttribute('aria-pressed',String(b===origin)));form.querySelectorAll('[data-rating-pane]').forEach(p=>p.hidden=p.dataset.ratingPane!==origin.dataset.ratingOrigin);const venue=form.querySelector('#ratingVenueFields');if(venue)venue.hidden=origin.dataset.ratingOrigin!=='restaurant';refreshRecipeChangesHint(form)}
+ else if(origin){form.querySelector('#rating-origin').value=origin.dataset.ratingOrigin;form.querySelectorAll('[data-rating-origin]').forEach(b=>b.setAttribute('aria-pressed',String(b===origin)));form.querySelectorAll('[data-rating-pane]').forEach(p=>p.hidden=p.dataset.ratingPane!==origin.dataset.ratingOrigin);const venue=form.querySelector('#ratingVenueFields');if(venue)venue.hidden=origin.dataset.ratingOrigin!=='restaurant';form.dataset.origin=origin.dataset.ratingOrigin;refreshRecipeChangesHint(form)}
  else if(clear){form.querySelector('#rating-taste').value='';form.querySelector('#tasteSlider').value='5.5'}else return false;
  refreshRatingEditor(form);return true;
 }

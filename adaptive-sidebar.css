@@ -1,17 +1,37 @@
-:root{--side-rail:66px;--side-open:238px;--motion-fast:220ms;--motion-ease:cubic-bezier(.2,.7,.2,1)}
-.shell{display:block;min-height:100vh}.sidebar{position:fixed;top:0;left:0;z-index:60;width:var(--side-rail);min-width:0;height:100dvh;padding:20px 9px;gap:16px;overflow:hidden;box-shadow:0 10px 35px #0002;transition:width var(--motion-fast) var(--motion-ease),transform var(--motion-fast) var(--motion-ease),opacity var(--motion-fast)}
-.main{margin:0 auto;padding-left:clamp(20px,4vw,66px);margin-left:var(--side-rail);transition:margin-left var(--motion-fast) var(--motion-ease)}
-.sidebar .brand{width:220px;grid-template-columns:46px minmax(0,1fr);gap:12px 8px}.sidebar .brand-mark{width:46px;height:46px}.sidebar .brand>div:nth-child(2),.sidebar .food-switcher,.sidebar .nav-label,.sidebar .side-footer,.sidebar-controls{opacity:0;visibility:hidden;transition:opacity .16s ease,visibility .16s}
-.sidebar .nav{display:grid;width:220px;gap:5px;overflow:visible}.sidebar .nav-button{width:220px;min-height:46px;gap:14px;padding:12px 14px;font-size:13px;white-space:nowrap}.sidebar .nav-text{opacity:0;visibility:hidden;transition:opacity .16s}.sidebar .nav-ico{width:20px;height:20px;flex:none}.sidebar .side-footer{min-width:200px}.sidebar-controls{display:flex;width:220px;gap:7px;padding:0 3px}.sidebar-controls button,.sidebar-launch{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted);transition:color .18s,background .18s,transform .18s}.sidebar-controls svg,.sidebar-launch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sidebar-controls button:hover,.sidebar-launch:hover{color:var(--ink);background:var(--mint)}.sidebar-controls button:active,.sidebar-launch:active{transform:scale(.95)}.sidebar-controls button[aria-pressed="true"]{color:var(--green);border-color:var(--green);background:var(--mint)}
-html[data-sidebar="pinned"] .sidebar,html[data-sidebar-open="true"] .sidebar{width:var(--side-open)}
-html[data-sidebar="pinned"] .sidebar :is(.brand>div:nth-child(2),.food-switcher,.nav-label,.side-footer,.sidebar-controls,.nav-text),html[data-sidebar-open="true"] .sidebar :is(.brand>div:nth-child(2),.food-switcher,.nav-label,.side-footer,.sidebar-controls,.nav-text){opacity:1;visibility:visible;transition-delay:.06s}
-html[data-sidebar="pinned"] .main{margin-left:var(--side-open)}
-html[data-sidebar="hidden"] .sidebar{transform:translateX(-100%)}html[data-sidebar="hidden"][data-sidebar-open="true"] .sidebar{transform:none}html[data-sidebar="hidden"] .main{margin-left:0}
-.sidebar-edge{display:none;position:fixed;top:0;bottom:0;left:0;width:12px;z-index:58}.sidebar-launch{display:none;position:fixed;left:12px;top:15px;z-index:55}.sidebar-backdrop{display:none}
-html[data-sidebar="hidden"] .sidebar-edge{display:block}html[data-sidebar="hidden"] .sidebar-launch{display:grid}html[data-sidebar="hidden"] .topbar{padding-left:46px}
-@media(hover:hover) and (pointer:fine) and (min-width:731px){.sidebar:hover,.sidebar:focus-within{width:var(--side-open)}.sidebar:hover :is(.brand>div:nth-child(2),.food-switcher,.nav-label,.side-footer,.sidebar-controls,.nav-text),.sidebar:focus-within :is(.brand>div:nth-child(2),.food-switcher,.nav-label,.side-footer,.sidebar-controls,.nav-text){opacity:1;visibility:visible;transition-delay:.06s}}
+:root{--side-rail:56px;--side-open:226px;--motion-fast:200ms;--motion-ease:cubic-bezier(.2,.7,.2,1)}
+@media(max-width:730px),(hover:none),(pointer:coarse){:root{--side-rail:48px}}
+
+/* Rail: fixed, always visible. --inner is the usable width of the content inside the padding. */
+html .shell>.sidebar{--inner:calc(var(--side-rail) - 18px);position:fixed;top:0;left:0;z-index:60;width:var(--side-rail);min-width:0;height:100dvh;padding:14px 9px;gap:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border-right:1px solid var(--line);border-bottom:0;box-shadow:0 10px 35px #0002;transition:width var(--motion-fast) var(--motion-ease)}
+html .shell>.sidebar>*{flex:none}
+
+/* Brand: only the mark in the rail; the title appears when the rail widens. */
+.sidebar .brand{display:grid;grid-template-columns:min(38px,var(--inner)) minmax(0,1fr);align-items:center;column-gap:10px;row-gap:12px;width:var(--inner);min-width:0;padding:0;overflow:hidden}
+.sidebar .brand-mark{width:min(38px,var(--inner));height:min(38px,var(--inner));flex:none;margin:0}
+.sidebar .brand>div:nth-child(2){min-width:0;white-space:nowrap}
+.sidebar .brand-title{font-size:17px}
+
+/* Food switcher: two stacked icon buttons, labels come with the wider rail. */
+.sidebar .food-switcher{grid-column:1/-1;flex-direction:column;width:var(--inner);max-width:none;padding:3px;gap:3px;overflow:hidden;border-radius:11px}
+.sidebar .food-switcher button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:32px;padding:0 6px;font-size:11px;white-space:nowrap;overflow:hidden}
+.sidebar .food-switcher button span{display:inline-grid;place-items:center;flex:none;margin:0;font-size:inherit}
+.sidebar .food-switcher button svg{width:17px;height:17px}
+
+/* Navigation: icons in the rail, icon + label when widened. */
+.sidebar .nav{display:grid;width:var(--inner);gap:4px;overflow:visible;padding:0}
+.sidebar .nav-button{width:100%;min-height:40px;gap:12px;padding:10px 0 10px 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+.sidebar .nav-ico{width:20px;height:20px;flex:none}
+.sidebar .nav-label{display:block;width:var(--inner);overflow:hidden;white-space:nowrap}
+.sidebar .side-footer{display:block;width:var(--inner);min-width:0;margin-top:auto;overflow:hidden}
+.sidebar :is(.brand>div:nth-child(2),.nav-text,.nav-label,.side-footer){opacity:0;visibility:hidden;transition:opacity .16s ease,visibility .16s}
+
+/* Wider rail on hover / keyboard focus. It overlays the page, so the layout never shifts. */
+@media(hover:hover) and (pointer:fine) and (min-width:731px){
+ html .shell>.sidebar:hover,html .shell>.sidebar:focus-within{--inner:calc(var(--side-open) - 18px);width:var(--side-open)}
+ .sidebar:hover :is(.brand>div:nth-child(2),.nav-text,.nav-label,.side-footer),.sidebar:focus-within :is(.brand>div:nth-child(2),.nav-text,.nav-label,.side-footer){opacity:1;visibility:visible;transition-delay:.06s}
+}
+
 html[data-theme="dark"]{--cream:#111914;--paper:#202c23;--line:#3a4b3c;--ink:#f2eee1;--muted:#b2bdae;--shadow:0 10px 26px #090e0a25}
 html[data-theme="dark"] body{background:linear-gradient(145deg,#151f18,#101711)}html[data-theme="dark"] .sidebar{background:#19251c;border-color:var(--line)}
-.button,.select,.search,.field input,.field textarea,.field select{border-radius:10px}.button:active:not(:disabled){transform:scale(.975)}.nav-button.active{box-shadow:inset 3px 0 0 var(--amber)}.button:focus-visible,.sidebar-launch:focus-visible,.sidebar-controls button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-@media(max-width:730px),(hover:none),(pointer:coarse){.shell{display:block}.main,html[data-sidebar="pinned"] .main,html[data-sidebar="hidden"] .main{margin-left:0;padding:18px 14px 50px}.topbar,html[data-sidebar="hidden"] .topbar{padding-left:48px;min-height:38px}.sidebar,html[data-sidebar="pinned"] .sidebar,html[data-sidebar="hidden"] .sidebar{width:min(86vw,280px);height:100dvh;position:fixed;top:0;left:0;z-index:70;padding:24px 16px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;border-right:1px solid var(--line);transform:translateX(-105%);visibility:hidden;transition:transform var(--motion-fast) var(--motion-ease),visibility var(--motion-fast)}html[data-sidebar-open="true"] .sidebar,html[data-sidebar="hidden"][data-sidebar-open="true"] .sidebar{transform:none;visibility:visible}.sidebar :is(.brand>div:nth-child(2),.food-switcher,.nav-label,.side-footer,.sidebar-controls,.nav-text){opacity:1!important;visibility:visible!important}.sidebar .brand{display:grid;width:100%;grid-template-columns:46px minmax(0,1fr)}.sidebar .food-switcher{grid-column:1/-1;max-width:none}.sidebar .nav-label,.sidebar .side-footer{display:block}.sidebar .nav{display:grid;overflow:visible;width:100%;padding:0}.sidebar .nav-button{width:100%;font-size:13px;padding:12px 14px}.sidebar-controls{width:100%}.sidebar-launch,html[data-sidebar="hidden"] .sidebar-launch{display:grid;position:fixed;top:14px;left:14px}.sidebar-edge,html[data-sidebar="hidden"] .sidebar-edge{display:none}.sidebar-backdrop{display:block;position:fixed;inset:0;z-index:65;border:0;background:#070c09a8;opacity:0;visibility:hidden;transition:opacity var(--motion-fast),visibility var(--motion-fast)}html[data-sidebar-open="true"] .sidebar-backdrop{opacity:1;visibility:visible}}
-@media(prefers-reduced-motion:reduce){.sidebar,.sidebar *,.sidebar-launch,.sidebar-backdrop,.main{transition:none!important;animation:none!important}}
+.button,.select,.search,.field input,.field textarea,.field select{border-radius:10px}.button:active:not(:disabled){transform:scale(.975)}.nav-button.active{box-shadow:inset 3px 0 0 var(--amber)}.button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar *,.main{transition:none!important;animation:none!important}}

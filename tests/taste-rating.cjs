@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const {boot}=require('./sections.cjs');
 const app=boot(),run=app.run;
-run("ui.category=state.dishes[0].category;ui.mode='free';ensureFreePair(ui.category);vote(state.freePairs[ui.category].a)");
-const original=run('JSON.stringify(state)'),elo=run('JSON.stringify(stats())'),history=run('JSON.stringify(state.history)');
+run("state.history.push({id:'legacy1',date:'2026-01-01T00:00:00.000Z',winner:state.dishes[0].id,loser:state.dishes[1].id,category:state.dishes[0].category,lane:'league',tournament:null,earned:10});save()");
+const original=run('JSON.stringify(state)'),history=run('JSON.stringify(state.history)');
 assert.equal(run('tasteScore(undefined)'),null);
 assert.equal(run('tasteScore(0)'),null);assert.equal(run('tasteScore(7.3)'),null);assert.equal(run('tasteScore(9.5)'),9.5);
 assert.equal(run('practicalNote({})'),'');
@@ -21,7 +21,7 @@ app.ctx.form.data['rating-price']='-1';assert.throws(()=>run('readAssessment(for
 app.ctx.form.data['rating-price']='120';app.ctx.form.data['rating-origin']='restaurant';app.ctx.form.data['rating-restaurant-value']='poor';
 assert.equal(run('readAssessment(form).home.cost'),'cheap','switching origin retains home answers');
 assert.equal(run('readAssessment(form).restaurant.price'),120);
-// Save an existing dish through the real submit handler, keeping all duel data intact.
+// Save an existing dish through the real submit handler, keeping legacy history records intact.
 run("ui.modal={type:'edit',id:state.dishes[0].id}");
 const dish=JSON.parse(run('JSON.stringify(state.dishes[0])'));
 const data={name:dish.name,category:dish.category,description:dish.description,dishType:dish.type,tasteTags:dish.tasteTags.join('|'),tasteCustom:dish.tasteCustom,cuisineCountry:dish.cuisineCountry||'',...app.ctx.form.data};
@@ -29,8 +29,7 @@ app.events.submit({target:{id:'dishForm',data},preventDefault(){}});
 assert.equal(run('state.dishes[0].assessment.taste'),8.5);
 assert.equal(run('state.dishes[0].assessment.origin'),'restaurant');
 assert.equal(run('state.dishes[0].assessment.restaurant.value'),'poor');
-assert.equal(run('JSON.stringify(stats())'),elo,'personal taste and cost never affect Elo');
-assert.equal(run('JSON.stringify(state.history)'),history,'editing personal rating preserves played duels');
+assert.equal(run('JSON.stringify(state.history)'),history,'editing personal rating preserves legacy history records');
 const snapshot=JSON.parse(run('JSON.stringify(cloudSnapshot())'));
 const reloaded=boot(snapshot);assert.equal(reloaded.run('state.dishes[0].assessment.taste'),8.5);
 assert.equal(reloaded.run('state.dishes[0].assessment.restaurant.price'),120);
@@ -53,4 +52,4 @@ app.ctx.liveEvent={target:{id:'tasteSlider',value:'9',closest:()=>liveForm}};
 run('handleRatingInput(liveEvent)');assert.equal(liveForm.data['rating-taste'],'9');assert.equal(nodes['#tasteValue'].textContent,9);
 app.ctx.liveEvent={target:{closest:s=>s==='#dishForm'?liveForm:s==='[data-rating-clear]'?{}:null}};
 run('handleRatingClick(liveEvent)');assert.equal(liveForm.data['rating-taste'],'');assert.equal(nodes['#tasteValue'].textContent,'—');
-console.log('PASS: score bounds/half-steps, optional fields, transparent value rules, origin switch retention, editing, unchanged Elo/legacy records, cloud round-trip, UA/EN, tiers and live slider/clear');
+console.log('PASS: score bounds/half-steps, optional fields, transparent value rules, origin switch retention, editing, unchanged legacy records, cloud round-trip, UA/EN, tiers and live slider/clear');
