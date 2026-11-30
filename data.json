@@ -3343,6 +3343,49 @@
         "venueCountry": "Україна",
         "venueCity": "Львів",
         "venueStreet": "вул. Дмитра Вітовського, 57"
+      },
+      {
+        "id": "imx2y33nzdm3a06",
+        "name": "Спрінг роли",
+        "description": "спрінг роли з куркою, соус Таре, перець чилі, локшина Кadaif",
+        "taste": "Пікантне, М’ясне",
+        "category": "Закуска",
+        "type": "М’ясна страва",
+        "tasteTags": [
+          "Пікантне",
+          "М’ясне"
+        ],
+        "tasteCustom": "",
+        "cuisineCountry": "",
+        "assessment": {
+          "taste": 8.5,
+          "origin": "restaurant",
+          "home": {
+            "cost": null,
+            "difficulty": null,
+            "time": null,
+            "again": null
+          },
+          "restaurant": {
+            "portion": "small",
+            "value": "fair",
+            "again": "maybe",
+            "price": 240
+          }
+        },
+        "photo": null,
+        "photos": [
+          {
+            "path": "photos/4877c18df259a225de667b582dcf168b8c900fc84c2fa62c9a5b2a465d7d4caf.webp"
+          }
+        ],
+        "venueName": "ZWIN Wine Bar",
+        "venueAddress": "",
+        "venueCountry": "Україна",
+        "venueCity": "Львів",
+        "venueStreet": "вул. Кульпарківська, 200А",
+        "oldRating": null,
+        "oldAux": null
       }
     ],
     "history": [],
@@ -3358,6 +3401,15 @@
         "finished": true,
         "reason": "noOpponents",
         "startedAt": "2026-11-04T10:16:16.169Z"
+      },
+      "imx2y33nzdm3a06": {
+        "mode": "auto",
+        "scope": "cross",
+        "target": 10,
+        "opponent": "imw1yotntqjsvsv",
+        "finished": false,
+        "reason": null,
+        "startedAt": "2026-11-30T07:26:51.215Z"
       }
     },
     "undo": null
