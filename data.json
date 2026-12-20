@@ -3388,6 +3388,96 @@
         "oldAux": null,
         "recipeIngredients": "",
         "recipeSteps": ""
+      },
+      {
+        "id": "imxvsy4kacsf3wf",
+        "name": "Кіш з хамоном Іберіко та Рокфором",
+        "description": "",
+        "recipeIngredients": "",
+        "recipeSteps": "",
+        "taste": "Пряне, М’ясне",
+        "category": "Друге",
+        "type": "М’ясна страва",
+        "tasteTags": [
+          "Пряне",
+          "М’ясне"
+        ],
+        "tasteCustom": "",
+        "cuisineCountry": "",
+        "assessment": {
+          "taste": 6.5,
+          "origin": "restaurant",
+          "home": {
+            "cost": null,
+            "difficulty": null,
+            "time": null,
+            "again": null
+          },
+          "restaurant": {
+            "portion": "large",
+            "value": "poor",
+            "again": "no",
+            "price": 379
+          }
+        },
+        "photo": null,
+        "photos": [
+          {
+            "path": "photos/ddbf6c39e72e64a9fbb865bff5df1717c5246658ba2f7de497f049d04a9872d1.webp"
+          }
+        ],
+        "venueName": "Під Золотою Зіркою",
+        "venueAddress": "",
+        "venueCountry": "Україна",
+        "venueCity": "Львів",
+        "venueStreet": "проща Коперника 1",
+        "oldRating": null,
+        "oldAux": null
+      },
+      {
+        "id": "imxvt52huo39tf9",
+        "name": "Пиріг з куркою",
+        "description": "",
+        "recipeIngredients": "",
+        "recipeSteps": "",
+        "taste": "Пряне, М’ясне",
+        "category": "Друге",
+        "type": "М’ясна страва",
+        "tasteTags": [
+          "Пряне",
+          "М’ясне"
+        ],
+        "tasteCustom": "",
+        "cuisineCountry": "",
+        "assessment": {
+          "taste": 8,
+          "origin": "restaurant",
+          "home": {
+            "cost": null,
+            "difficulty": null,
+            "time": null,
+            "again": null
+          },
+          "restaurant": {
+            "portion": "large",
+            "value": "poor",
+            "again": "maybe",
+            "price": 480
+          }
+        },
+        "photo": null,
+        "photos": [
+          {
+            "path": "photos/116775db464415026f8d2ab8c8381a35a1dc29dc2516860db12cb594f33ebf80.webp"
+          }
+        ],
+        "venueName": "Під Золотою Зіркою",
+        "venueAddress": "",
+        "venueCountry": "Україна",
+        "venueCity": "Львів",
+        "venueStreet": "площа Коперника 1",
+        "oldRating": null,
+        "oldAux": null
       }
     ],
     "history": [],
